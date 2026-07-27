@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlaxStrap</title>
+    <style>
+        :root {
+            --bg-primary: #0a0b0d;
+            --bg-secondary: #12141a;
+            --bg-card: #1a1d26;
+            --accent: #e63946;
+            --accent-hover: #ff4d5a;
+            --text-main: #ffffff;
+            --text-sub: #8b92a5;
+            --border: #262a36;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* شريط النافذة العلوي */
+        .titlebar {
+            height: 42px;
+            background: var(--bg-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px solid var(--border);
+            -webkit-app-region: drag;
+        }
+
+        .titlebar .brand {
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--accent);
+            letter-spacing: 1px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+            -webkit-app-region: no-drag;
+        }
+
+        .win-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .win-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .win-btn.close:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* الحاوية الرئيسية */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* القائمة الجانبية */
+        .sidebar {
+            width: 210px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 12px;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(230, 57, 70, 0.15);
+            color: var(--accent);
+        }
+
+        /* منطقة المحتوى */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        /* بطاقات الإعدادات */
+        .setting-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting-info h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .setting-info p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        /* حقول المدخلات والأزرار */
+        input[type="text"], input[type="number"] {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 9px 14px;
+            border-radius: 6px;
+            outline: none;
+            width: 180px;
+            font-size: 13px;
+            text-align: left;
+            dir: ltr;
+            transition: 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-action {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-action:hover {
+            background: var(--accent-hover);
+        }
+
+        /* شريط الحالة الأسفل */
+        .statusbar {
+            height: 36px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffb703;
+            margin-left: 8px;
+        }
+
+        .status-dot.active {
+            background: #00f5d4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شريط العنوان -->
+    <div class="titlebar">
+        <div class="brand">SLAXSTRAP</div>
+        <div class="window-controls">
+            <button class="win-btn" onclick="pywebview.api.minimize_window()">&#128469;</button>
+            <button class="win-btn close" onclick="pywebview.api.close_window()">&#10005;</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- القائمة الجانبية -->
+        <div class="sidebar">
+            <button class="nav-btn active" onclick="switchTab('flags', this)">إدارة الـ FFlags</button>
+            <button class="nav-btn" onclick="switchTab('settings', this)">الإعدادات العامة</button>
+            <button class="nav-btn" onclick="switchTab('info', this)">عن التطبيق</button>
+        </div>
+
+        <!-- منطقة المحتوى -->
+        <div class="content">
+            <!-- قسم FFlags -->
+            <div id="flags" class="section active">
+                <h2>إعدادات الـ Fast Flags</h2>
+                
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h4>الحد الأقصى للإطارات (FPS Limit)</h4>
+                        <p>تحديد معدل الإطارات المطلوب داخل روبلوكس</p>
+                    </div>
+                    <input type="number" id="fpsInput" value="240" placeholder="60, 144, 240...">
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h4>إضافة FFlag مخصص</h4>
+                        <p>أدخل اسم الفلاج وقيمته البرمجية</p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="flagName" placeholder="اسم الفلاج">
+                        <input type="text" id="flagVal" placeholder="القيمة">
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; text-align: left;">
+                    <button class="btn-action" onclick="applyFlags()">تطبيق التغييرات</button>
+                </div>
+            </div>
+
+            <!-- قسم الإعدادات العامة -->
+            <div id="settings" class="section">
+                <h2>أدوات النظام والإعدادات</h2>
+                
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h4>تغيير معرف الجهاز (HWID Spoof)</h4>
+                        <p>توليد وتطبيّق هوية وهمية جديدة لجهازك</p>
+                    </div>
+                    <button class="btn-action" onclick="spoofHWID()">تغيير الآن</button>
+                </div>
+            </div>
+
+            <!-- قسم المعلومات -->
+            <div id="info" class="section">
+                <h2>حول SlaxStrap</h2>
+                <p style="color: var(--text-sub); line-height: 1.7; font-size: 14px;">
+                    <strong>SlaxStrap</strong> هو أداة تحكم متكاملة ومحسّنة للتعديل على ذاكرة لعبة Roblox وإدارة إعدادات الـ Fast Flags بكل سهولة وسرعة، مع دعم أحدث خيارات الأداء والأمان.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط الحالة -->
+    <div class="statusbar">
+        <div>
+            <span id="dot" class="status-dot"></span>
+            <span id="status">في انتظار الاتصال باللعبة...</span>
+        </div>
+        <div>الإصدار v1.0.0</div>
+    </div>
+
+    <script>
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function applyFlags() {
+            const fps = document.getElementById('fpsInput').value;
+            const flagName = document.getElementById('flagName').value;
+            const flagVal = document.getElementById('flagVal').value;
+
+            document.getElementById('status').innerText = "جاري تطبيق الإعدادات...";
+            
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.apply_flags({
+                    fps: fps,
+                    custom_flag: { name: flagName, value: flagVal }
+                }).then(res => {
+                    document.getElementById('status').innerText = "تم تطبيق التغييرات بنجاح!";
+                    document.getElementById('dot').classList.add('active');
+                });
+            }
+        }
+
+        function spoofHWID() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.spoof_hwid().then(res => {
+                    document.getElementById('status').innerText = "تم تغيير HWID بنجاح!";
+                });
+            }
+        }
+    </script>
+</body>
+</html>
